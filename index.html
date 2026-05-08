@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestiona esPublico – Explorador de módulos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ep-navy:   #002855;
+    --ep-blue:   #003B71;
+    --ep-mid:    #0055A5;
+    --ep-light:  #0073CF;
+    --ep-pale:   #E3EEF9;
+    --ep-accent: #00A8E8;
+    --ep-white:  #ffffff;
+    --ep-bg:     #F4F7FB;
+    --ep-border: #C8DAF0;
+    --ep-text:   #1A2B40;
+    --ep-muted:  #5C7A99;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--ep-bg);
+    color: var(--ep-text);
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 1.25rem;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .ep-header {
+    background: var(--ep-blue);
+    border-radius: var(--radius-lg);
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 1.25rem;
+  }
+  .ep-logo {
+    width: 42px; height: 42px;
+    background: white;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .ep-logo svg { width: 24px; height: 24px; }
+  .ep-header-text h1 {
+    font-size: 15px; font-weight: 600; color: white;
+    letter-spacing: -0.01em;
+  }
+  .ep-header-text p { font-size: 12px; color: #9EC9EF; margin-top: 1px; }
+  .ep-pill {
+    margin-left: auto;
+    background: var(--ep-accent);
+    color: white;
+    font-size: 11px; font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+  }
+
+  /* Stats */
+  .ep-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 1.25rem;
+  }
+  .ep-stat {
+    background: white;
+    border: 1px solid var(--ep-border);
+    border-radius: var(--radius-md);
+    padding: 0.875rem 0.75rem;
+    text-align: center;
+  }
+  .ep-stat-num {
+    font-size: 20px; font-weight: 600;
+    color: var(--ep-mid);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: -0.02em;
+  }
+  .ep-stat-label {
+    font-size: 11px;
+    color: var(--ep-muted);
+    margin-top: 2px;
+  }
+
+  /* Tabs */
+  .ep-tabs {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+  .ep-tab {
+    padding: 5px 13px;
+    border-radius: 20px;
+    font-size: 12px; font-weight: 500;
+    border: 1px solid var(--ep-border);
+    background: white;
+    color: var(--ep-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .ep-tab:hover { border-color: var(--ep-light); color: var(--ep-light); }
+  .ep-tab.active {
+    background: var(--ep-blue);
+    border-color: var(--ep-blue);
+    color: white;
+  }
+
+  /* Grid */
+  .ep-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+  .ep-card {
+    background: white;
+    border: 1px solid var(--ep-border);
+    border-radius: var(--radius-md);
+    padding: 0.875rem;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+    position: relative;
+    user-select: none;
+  }
+  .ep-card:hover {
+    border-color: var(--ep-light);
+    box-shadow: 0 2px 12px rgba(0,85,165,0.1);
+    transform: translateY(-1px);
+  }
+  .ep-card.selected {
+    border: 1.5px solid var(--ep-light);
+    background: var(--ep-pale);
+  }
+  .ep-card-check {
+    position: absolute; top: 8px; right: 8px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--ep-blue);
+    display: none; align-items: center; justify-content: center;
+  }
+  .ep-card.selected .ep-card-check { display: flex; }
+  .ep-card-check svg { width: 10px; height: 10px; }
+  .ep-card-icon {
+    font-size: 20px; margin-bottom: 8px;
+  }
+  .ep-card h3 {
+    font-size: 12px; font-weight: 600;
+    color: var(--ep-text);
+    margin-bottom: 3px;
+    line-height: 1.3;
+  }
+  .ep-card p {
+    font-size: 11px; color: var(--ep-muted); line-height: 1.4;
+  }
+
+  /* Detail panel */
+  .ep-detail {
+    background: white;
+    border: 1px solid var(--ep-border);
+    border-left: 3px solid var(--ep-light);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.1rem;
+    margin-bottom: 1rem;
+    display: none;
+    animation: fadeIn 0.2s ease;
+  }
+  .ep-detail.visible { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .ep-detail-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .ep-detail-icon { font-size: 22px; }
+  .ep-detail h2 {
+    font-size: 14px; font-weight: 600; color: var(--ep-blue);
+  }
+  .ep-detail p {
+    font-size: 13px; color: var(--ep-muted); line-height: 1.6;
+    margin-bottom: 10px;
+  }
+  .ep-features {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .ep-feat {
+    font-size: 11px; font-weight: 500;
+    padding: 3px 9px;
+    background: var(--ep-pale);
+    color: var(--ep-mid);
+    border: 1px solid var(--ep-border);
+    border-radius: 20px;
+  }
+
+  /* CTA */
+  .ep-cta {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-top: 0.25rem;
+  }
+  .ep-btn-primary {
+    padding: 8px 16px;
+    background: var(--ep-blue);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 12px; font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.01em;
+    transition: background 0.15s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .ep-btn-primary:hover { background: var(--ep-mid); }
+
+  .ep-btn-outline {
+    padding: 8px 16px;
+    background: white;
+    color: var(--ep-blue);
+    border: 1px solid var(--ep-border);
+    border-radius: var(--radius-sm);
+    font-size: 12px; font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.15s, background 0.15s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .ep-btn-outline:hover { border-color: var(--ep-light); background: var(--ep-pale); }
+
+  .ep-hint {
+    font-size: 11px; color: var(--ep-muted);
+    margin-bottom: 0.6rem;
+  }
+
+  /* Footer */
+  .ep-footer {
+    margin-top: 1.25rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--ep-border);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px;
+  }
+  .ep-footer-logo {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ep-footer-logo span {
+    font-size: 12px; font-weight: 600; color: var(--ep-blue);
+  }
+  .ep-footer-logo small {
+    font-size: 11px; color: var(--ep-muted);
+  }
+  .ep-footer a {
+    font-size: 11px; color: var(--ep-light);
+    text-decoration: none;
+  }
+  .ep-footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header class="ep-header">
+  <div class="ep-logo">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="3" y="3" width="8" height="8" rx="1.5" fill="#003B71"/>
+      <rect x="13" y="3" width="8" height="8" rx="1.5" fill="#0073CF"/>
+      <rect x="3" y="13" width="8" height="8" rx="1.5" fill="#0073CF"/>
+      <rect x="13" y="13" width="8" height="8" rx="1.5" fill="#00A8E8"/>
+    </svg>
+  </div>
+  <div class="ep-header-text">
+    <h1>Gestiona esPublico</h1>
+    <p>Plataforma de administración electrónica</p>
+  </div>
+  <div class="ep-pill">+7.300 entidades</div>
+</header>
+
+<div class="ep-stats">
+  <div class="ep-stat">
+    <div class="ep-stat-num">7.300+</div>
+    <div class="ep-stat-label">Administraciones</div>
+  </div>
+  <div class="ep-stat">
+    <div class="ep-stat-num">10M€</div>
+    <div class="ep-stat-label">I+D+i anual</div>
+  </div>
+  <div class="ep-stat">
+    <div class="ep-stat-num">100%</div>
+    <div class="ep-stat-label">Interoperable</div>
+  </div>
+</div>
+
+<p class="ep-hint">Selecciona un módulo para ver más detalles:</p>
+
+<div class="ep-tabs">
+  <button class="ep-tab active" data-cat="todos">Todos</button>
+  <button class="ep-tab" data-cat="tramitacion">Tramitación</button>
+  <button class="ep-tab" data-cat="gestion">Gestión</button>
+  <button class="ep-tab" data-cat="tecnologia">Tecnología</button>
+</div>
+
+<div class="ep-grid" id="grid"></div>
+<div class="ep-detail" id="detail"></div>
+
+<div class="ep-cta">
+  <a class="ep-btn-primary" href="https://www.espublicogestiona.com/es/#solicitar-demo" target="_blank" rel="noopener">Solicitar demo →</a>
+  <a class="ep-btn-outline" href="https://www.espublicogestiona.com/es/" target="_blank" rel="noopener">Conocer la plataforma</a>
+</div>
+
+<footer class="ep-footer">
+  <div class="ep-footer-logo">
+    <span>esPublico Gestiona</span>
+    <small>· Tecnologías para administraciones inteligentes</small>
+  </div>
+  <a href="https://www.espublicogestiona.com" target="_blank" rel="noopener">espublicogestiona.com ↗</a>
+</footer>
+
+<script>
+const modules = [
+  {
+    id: 1, cat: 'tramitacion', icon: '🏛️',
+    name: 'Sede electrónica',
+    short: 'Tramitación digital completa',
+    desc: 'Portal de tramitación online para ciudadanos. Permite iniciar, consultar y finalizar procedimientos administrativos desde cualquier dispositivo con plenas garantías legales.',
+    features: ['Registro electrónico', 'Carpeta ciudadana', 'Firma digital', 'Notificaciones']
+  },
+  {
+    id: 2, cat: 'tramitacion', icon: '📂',
+    name: 'Gestor de expedientes',
+    short: 'Motor de tramitación potente',
+    desc: 'Centraliza toda la tramitación en un único entorno. Automatiza flujos de trabajo, conecta documentos y garantiza el cumplimiento de plazos administrativos.',
+    features: ['Flujos automáticos', 'Alertas de plazos', 'Archivo digital', 'Trazabilidad']
+  },
+  {
+    id: 3, cat: 'tramitacion', icon: '✍️',
+    name: 'Firma en la nube',
+    short: 'esFirma – firma reconocida',
+    desc: 'Servicio de firma electrónica avanzada en la nube. Compatible con todos los certificados reconocidos y con firma biométrica para procesos presenciales.',
+    features: ['Firma en la nube', 'Firma biométrica', 'Sellado de tiempo', 'Multidispositivo']
+  },
+  {
+    id: 4, cat: 'tramitacion', icon: '🔔',
+    name: 'Notificaciones',
+    short: 'Avisos electrónicos seguros',
+    desc: 'Sistema de notificación electrónica con plenas garantías legales. Integrado con la Dirección Electrónica Habilitada (DEH) y la carpeta ciudadana.',
+    features: ['DEH integrada', 'Acuse de recibo', 'Comparecencia', 'Multicanal']
+  },
+  {
+    id: 5, cat: 'gestion', icon: '⚖️',
+    name: 'Contratación pública',
+    short: 'Licitación electrónica íntegra',
+    desc: 'Plataforma para gestionar licitaciones, contratos y todos los procedimientos de compra pública. Integrada con el PLACE y la DEPO para cumplimiento normativo total.',
+    features: ['Licitación electrónica', 'PLACE integrado', 'Gestión contratos', 'Informes automáticos']
+  },
+  {
+    id: 6, cat: 'gestion', icon: '🛡️',
+    name: 'Control interno',
+    short: 'Intervención y fiscalización',
+    desc: 'Herramienta para la función interventora y el control de legalidad. Permite la fiscalización previa, reparos y seguimiento del control interno municipal.',
+    features: ['Fiscalización previa', 'Informes de control', 'Auditoría interna', 'Cumplimiento ENS']
+  },
+  {
+    id: 7, cat: 'gestion', icon: '🗺️',
+    name: 'Padrón y territorio',
+    short: 'Gestión municipal integrada',
+    desc: 'Módulo de gestión del padrón de habitantes con capacidades geoanalíticas. Integra cartografía y permite visualizar expedientes sobre el mapa del municipio.',
+    features: ['Padrón municipal', 'Gestión territorial', 'Cartografía integrada', 'Informes INE']
+  },
+  {
+    id: 8, cat: 'gestion', icon: '📅',
+    name: 'Cita previa',
+    short: 'Atención ciudadana planificada',
+    desc: 'Sistema de gestión de citas para la oficina de atención al ciudadano. Permite la reserva online, videoconferencia y gestión de aforos.',
+    features: ['Reserva online', 'Videoconferencia', 'Gestión aforos', 'Recordatorios SMS']
+  },
+  {
+    id: 9, cat: 'tecnologia', icon: '🤖',
+    name: 'Robótica e IA',
+    short: 'Automatización inteligente',
+    desc: 'Aplicación de inteligencia artificial y RPA para automatizar tareas repetitivas, extraer datos de documentos y ofrecer asistencia inteligente a empleados públicos.',
+    features: ['RPA', 'Extracción de datos', 'Asistente IA', 'Analítica avanzada']
+  },
+  {
+    id: 10, cat: 'tecnologia', icon: '🔌',
+    name: 'Interoperabilidad',
+    short: 'Conexión con AGE y CCAA',
+    desc: 'API abierta y documentada que conecta con el Punto de Acceso General, FACe, SIR, SVDNC y todas las plataformas compartidas de la Administración General del Estado.',
+    features: ['API REST abierta', 'PAGe', 'FACe – facturas', 'SIR – registro']
+  },
+  {
+    id: 11, cat: 'tecnologia', icon: '📊',
+    name: 'Analítica de datos',
+    short: 'Cuadros de mando inteligentes',
+    desc: 'Herramienta de business intelligence adaptada a la administración pública. Genera indicadores de gestión, cuadros de mando y reportes automáticos para la toma de decisiones.',
+    features: ['Cuadros de mando', 'KPIs municipales', 'Exportación datos', 'Informes automáticos']
+  },
+  {
+    id: 12, cat: 'tecnologia', icon: '🔒',
+    name: 'Seguridad ENS',
+    short: 'Esquema Nacional de Seguridad',
+    desc: 'Certificación y cumplimiento del Esquema Nacional de Seguridad. Gestiona permisos, auditorías de acceso y garantiza la protección de datos según el RGPD.',
+    features: ['ENS certificado', 'Control de accesos', 'Auditoría logs', 'RGPD compliance']
+  }
+];
+
+let selected = null;
+let activeCat = 'todos';
+
+function render() {
+  const filtered = activeCat === 'todos' ? modules : modules.filter(m => m.cat === activeCat);
+  const grid = document.getElementById('grid');
+  grid.innerHTML = filtered.map(m => `
+    <div class="ep-card ${selected === m.id ? 'selected' : ''}" onclick="selectModule(${m.id})" role="button" tabindex="0" aria-pressed="${selected === m.id}">
+      <div class="ep-card-check">
+        <svg viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="ep-card-icon">${m.icon}</div>
+      <h3>${m.name}</h3>
+      <p>${m.short}</p>
+    </div>
+  `).join('');
+
+  const detail = document.getElementById('detail');
+  if (selected) {
+    const m = modules.find(x => x.id === selected);
+    detail.className = 'ep-detail visible';
+    detail.innerHTML = `
+      <div class="ep-detail-header">
+        <div class="ep-detail-icon">${m.icon}</div>
+        <h2>${m.name}</h2>
+      </div>
+      <p>${m.desc}</p>
+      <div class="ep-features">${m.features.map(f => `<span class="ep-feat">✓ ${f}</span>`).join('')}</div>
+    `;
+  } else {
+    detail.className = 'ep-detail';
+  }
+}
+
+function selectModule(id) {
+  selected = selected === id ? null : id;
+  render();
+}
+
+document.querySelectorAll('.ep-tab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    activeCat = this.dataset.cat;
+    selected = null;
+    document.querySelectorAll('.ep-tab').forEach(t => t.classList.remove('active'));
+    this.classList.add('active');
+    render();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
